@@ -26,11 +26,19 @@ import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
+
+import org.firstinspires.ftc.teamcode.Camera.CamaraSubsystem;
+import org.firstinspires.ftc.teamcode.Intake.IntakeAutonomousCommand;
+import org.firstinspires.ftc.teamcode.Intake.IntakeSubsystem;
+import org.firstinspires.ftc.teamcode.Intake.servo.IntakeServoSubsystem;
+import org.firstinspires.ftc.teamcode.Shooter.ShooterAutonomousCommand;
+import org.firstinspires.ftc.teamcode.Shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Disabled
 @Autonomous(
-  name = "BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park",
+  name = "Tip Abajo con Garden",
   group = "Autonomous"
 )
 @Configurable // Panels
@@ -44,9 +52,21 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
   private int pathState; // Current autonomous path state (state machine)
   private ElapsedTime pathTimer; // Timer for path state machine
   private Paths paths; // Paths defined in the Paths class
-
+  private IntakeSubsystem intakeSubsystem;
+  private ShooterSubsystem shooterSubsystem;
+  private IntakeServoSubsystem intakeServoSubsystem;
+  private ShooterAutonomousCommand shooterAutonomousCommand;
+  private IntakeAutonomousCommand intakeAutonomousCommand;
+  CamaraSubsystem camaraSubsystem;
   @Override
   public void init() {
+    CommandScheduler.getInstance().reset();
+    camaraSubsystem = new CamaraSubsystem(hardwareMap, telemetry);
+    shooterSubsystem = new ShooterSubsystem(hardwareMap);
+    intakeSubsystem = new IntakeSubsystem(hardwareMap);
+    intakeServoSubsystem = new IntakeServoSubsystem(hardwareMap);
+    shooterAutonomousCommand = new ShooterAutonomousCommand(shooterSubsystem, intakeSubsystem);
+    intakeAutonomousCommand = new IntakeAutonomousCommand(intakeSubsystem, shooterSubsystem);
     panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
     // ...
     panelsTelemetry.debug("Status", "Initialized");
@@ -61,6 +81,7 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
 
   @Override
   public void loop() {
+    CommandScheduler.getInstance().reset();
     follower.update(); // Update follower
     pathState = autonomousPathUpdate(); // Update autonomous state machine
 
@@ -119,18 +140,22 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
   public int autonomousPathUpdate() {
     switch (pathState) {
       case 0:
+        shooterAutonomousCommand.schedule();
         setPathState(1);
         break;
       case 1:
         if (pathTimer.milliseconds() > 2500) {
+          shooterAutonomousCommand.cancel();
           setPathState(2);
         }
         break;
       case 2:
+        intakeServoSubsystem.start();
         follower.follow(paths.line1);
         setPathState(3);
         break;
       case 3:
+        intakeSubsystem.start();
         if (!follower.isBusy()) {
           setPathState(4);
         }
@@ -163,6 +188,8 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
         break;
       case 9:
         if (pathTimer.milliseconds() > 2500) {
+          intakeSubsystem.stop();
+          intakeServoSubsystem.stop();
           setPathState(10);
         }
         break;
@@ -193,6 +220,7 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
         setPathState(15);
         break;
       case 15:
+        shooterAutonomousCommand.schedule();
         if (pathTimer.milliseconds() > 7000) {
           setPathState(16);
         }
@@ -202,6 +230,7 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
         break;
       case 17:
         if (pathTimer.milliseconds() > 2500) {
+          shooterAutonomousCommand.cancel();
           setPathState(18);
         }
         break;
@@ -244,7 +273,9 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
         setPathState(25);
         break;
       case 25:
+        intakeSubsystem.start();
         if (pathTimer.milliseconds() > 1500) {
+          intakeSubsystem.stop();
           setPathState(26);
         }
         break;

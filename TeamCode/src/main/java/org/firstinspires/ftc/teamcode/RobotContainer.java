@@ -98,25 +98,25 @@ public class RobotContainer extends CommandOpMode {
 
         //----------------------------/Shooter/----------------------
 
-//        new Trigger(() ->
-//                mechanismController.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.1
-//        ).whileActiveContinuous(new ShooterCommand(shooterSubsystem, intakeSubsystem, mechanismController));
-
         new Trigger(() ->
                   driverController.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.1
-          ).whileActiveContinuous(new ShooterCommand(shooterSubsystem, intakeSubsystem, driverController));
+          ).whileActiveContinuous(new ShooterCommand(shooterSubsystem, intakeSubsystem, driverController, true));
+                new InstantCommand(() -> shooterSubsystem.setTargetVelocity(0), shooterSubsystem);
 
+        new Trigger(() ->
+                driverController.getButton(GamepadKeys.Button.RIGHT_BUMPER)
+        ).whileActiveContinuous(new ShooterCommand(shooterSubsystem, intakeSubsystem, driverController, false));
                 new InstantCommand(() -> shooterSubsystem.setTargetVelocity(0), shooterSubsystem);
 
         //----------------------------/Servo FLOWER/----------------------
         new Trigger(() ->
                 driverController.getButton(GamepadKeys.Button.DPAD_DOWN)
-        ).whileActiveContinuous(new IntakeServoCommand(intakeServoSubsystem, driverController)
+        ).whenActive(new IntakeServoCommand(intakeServoSubsystem, intakeSubsystem, driverController)
         );
 
         new Trigger(() ->
                 driverController.getButton(GamepadKeys.Button.DPAD_UP)
-        ).whileActiveContinuous(new IntakeServoCommand(intakeServoSubsystem, driverController)
+        ).whenActive(new IntakeServoCommand(intakeServoSubsystem, intakeSubsystem, driverController)
         );
     }
 
@@ -131,7 +131,7 @@ public class RobotContainer extends CommandOpMode {
         telemetry.addData("Heading", configureIMU.getHeading(AngleUnit.DEGREES));
         telemetry.addData("RX", chasisSusbystem.getOutPID());
         telemetry.addData("Shooter RPM", shooterSubsystem.getVelocity());
-        telemetry.addData("Posición del servo Izquierdo", intakeServoSubsystem.getPositionLeft());
+//        telemetry.addData("Posición del servo Izquierdo", intakeServoSubsystem.getPositionLeft());
 
         follower.update();
         Drawing.drawRobot(follower.pose());

@@ -12,10 +12,13 @@ public class ShooterCommand extends CommandBase {
     IntakeSubsystem intakeSubsystem;
     ElapsedTime reverseIntake;
     GamepadEx gamepadEx;
-    public ShooterCommand(ShooterSubsystem shooterSubsystem, IntakeSubsystem intakeSubsystem, GamepadEx gamepadEx){
+    boolean isClose;
+
+    public ShooterCommand(ShooterSubsystem shooterSubsystem, IntakeSubsystem intakeSubsystem, GamepadEx gamepadEx, boolean isClose){
         this.shooterSubsystem = shooterSubsystem;
         this.intakeSubsystem = intakeSubsystem;
         this.gamepadEx = gamepadEx;
+        this.isClose = isClose;
         reverseIntake = new ElapsedTime();
         addRequirements(shooterSubsystem, intakeSubsystem);
 //        shooterSubsystem.disablePID();
@@ -33,33 +36,23 @@ public class ShooterCommand extends CommandBase {
 
     @Override
     public void execute() {
-//        if (gamepadEx.isDown(GamepadKeys.Button.LEFT_BUMPER)){
-//            intakeSubsystem.start();
-//        }
-//        else {
-//            intakeSubsystem.stop();
-//        }
-
-        if (shooterSubsystem.getVelocity() >= ShooterConfig.conditional){ //2100 - 2150
-            intakeSubsystem.start();
+        if(isClose==false)
+        {
+            ShooterConfig.targetVelocity = 2225;
+            if (shooterSubsystem.getVelocity() >= ShooterConfig.conditional) {
+                intakeSubsystem.start();
+            } else {
+                intakeSubsystem.stop();
+            }
         }
-        else {
-            intakeSubsystem.stop();
+        if(isClose == true){
+            ShooterConfig.targetVelocity = 2125;
+            if (shooterSubsystem.getVelocity() >= 2050) {
+                intakeSubsystem.start();
+            } else {
+                intakeSubsystem.stop();
+            }
         }
-        //- 20
-//        double target = ShooterConfig.targetVelocity;
-//
-//        if(vel >= target-10){
-//            intakeSubsystem.start();
-//        } else {
-//            intakeSubsystem.stop();
-//        }
-//        if (shooterSubsystem.getVelocity() >= (ShooterConfig.targetVelocity)) {
-//            intakeSubsystem.start();
-//        }
-//        else {
-//            intakeSubsystem.stop();
-//        }
         super.execute();
     }
 

@@ -8,6 +8,6 @@ public class ShooterConfig {
     public static double kI = 0.0;
     public static double kD = 0.0;
     public static double kF = 0.000375;
-    public static double targetVelocity = 2225; // ticks/seg
-    public static double conditional = 2140;
+    public static double targetVelocity = 2225; // ticks/seg 2100
+    public static double conditional = 2140; //2000
 }

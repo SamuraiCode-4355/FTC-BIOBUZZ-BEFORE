@@ -52,20 +52,19 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_ShootUp_IntakeFlower_Park
   private int pathState; // Current autonomous path state (state machine)
   private ElapsedTime pathTimer; // Timer for path state machine
   private Paths paths; // Paths defined in the Paths class
-  private CamaraSubsystem camaraSubsystem;
   private IntakeSubsystem intakeSubsystem;
   private ShooterSubsystem shooterSubsystem;
   private IntakeServoSubsystem intakeServoSubsystem;
   private ShooterAutonomousCommand shooterAutonomousCommand;
   private IntakeAutonomousCommand intakeAutonomousCommand;
-
+  CamaraSubsystem camaraSubsystem;
   @Override
   public void init() {
     CommandScheduler.getInstance().reset();
+    camaraSubsystem = new CamaraSubsystem(hardwareMap, telemetry);
     shooterSubsystem = new ShooterSubsystem(hardwareMap);
     intakeSubsystem = new IntakeSubsystem(hardwareMap);
     intakeServoSubsystem = new IntakeServoSubsystem(hardwareMap);
-    camaraSubsystem = new CamaraSubsystem(hardwareMap, telemetry);
     shooterAutonomousCommand = new ShooterAutonomousCommand(shooterSubsystem, intakeSubsystem);
     intakeAutonomousCommand = new IntakeAutonomousCommand(intakeSubsystem, shooterSubsystem);
     panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
