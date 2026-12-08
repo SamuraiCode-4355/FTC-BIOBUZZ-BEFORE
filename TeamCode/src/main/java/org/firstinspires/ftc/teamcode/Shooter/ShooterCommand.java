@@ -41,16 +41,12 @@ public class ShooterCommand extends CommandBase {
             ShooterConfig.targetVelocity = 2225;
             if (shooterSubsystem.getVelocity() >= ShooterConfig.conditional) {
                 intakeSubsystem.start();
-            } else {
-                intakeSubsystem.stop();
             }
         }
         if(isClose == true){
             ShooterConfig.targetVelocity = 2125;
             if (shooterSubsystem.getVelocity() >= 2050) {
                 intakeSubsystem.start();
-            } else {
-                intakeSubsystem.stop();
             }
         }
         super.execute();

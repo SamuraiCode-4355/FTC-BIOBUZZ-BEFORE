@@ -14,6 +14,8 @@ import org.firstinspires.ftc.teamcode.Camera.CamaraSubsystem;
 import org.firstinspires.ftc.teamcode.Chasis.ChasisCommand;
 import org.firstinspires.ftc.teamcode.Chasis.ChasisSusbystem;
 import org.firstinspires.ftc.teamcode.ChasisPruebas.ChasisPruebasSubsystem;
+import org.firstinspires.ftc.teamcode.Intake.Arm.IntakeArmCommand;
+import org.firstinspires.ftc.teamcode.Intake.Arm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.IntakeCommand;
 import org.firstinspires.ftc.teamcode.Intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.servo.IntakeServoCommand;
@@ -39,6 +41,7 @@ public class RobotContainer extends CommandOpMode {
     IntakeServoSubsystem intakeServoSubsystem;
     ConfigureIMU configureIMU;
     CamaraSubsystem camaraSubsystem;
+    IntakeArmSubsystem intakeArmSubsystem;
     Follower follower;
 
     @Override
@@ -59,6 +62,7 @@ public class RobotContainer extends CommandOpMode {
         intakeSubsystem = new IntakeSubsystem(hardwareMap);
         shooterSubsystem = new ShooterSubsystem(hardwareMap);
         intakeServoSubsystem = new IntakeServoSubsystem(hardwareMap);
+        intakeArmSubsystem = new IntakeArmSubsystem(hardwareMap);
 
         Drawing.init();
         follower = Constants.create(hardwareMap);
@@ -108,15 +112,25 @@ public class RobotContainer extends CommandOpMode {
         ).whileActiveContinuous(new ShooterCommand(shooterSubsystem, intakeSubsystem, driverController, false));
                 new InstantCommand(() -> shooterSubsystem.setTargetVelocity(0), shooterSubsystem);
 
-        //----------------------------/Servo FLOWER/----------------------
+        //----------------------------/FLOWER/----------------------
+//        new Trigger(() ->
+//                driverController.getButton(GamepadKeys.Button.DPAD_DOWN)
+//        ).whenActive(new IntakeServoCommand(intakeServoSubsystem, intakeSubsystem, driverController)
+//        );
+//
+//        new Trigger(() ->
+//                driverController.getButton(GamepadKeys.Button.DPAD_UP)
+//        ).whenActive(new IntakeServoCommand(intakeServoSubsystem, intakeSubsystem, driverController)
+//        );
+
         new Trigger(() ->
-                driverController.getButton(GamepadKeys.Button.DPAD_DOWN)
-        ).whenActive(new IntakeServoCommand(intakeServoSubsystem, intakeSubsystem, driverController)
+                driverController.getButton(GamepadKeys.Button.DPAD_LEFT)
+        ).whileActiveContinuous(new IntakeArmCommand(intakeArmSubsystem, driverController)
         );
 
         new Trigger(() ->
-                driverController.getButton(GamepadKeys.Button.DPAD_UP)
-        ).whenActive(new IntakeServoCommand(intakeServoSubsystem, intakeSubsystem, driverController)
+                driverController.getButton(GamepadKeys.Button.DPAD_RIGHT)
+        ).whileActiveContinuous(new IntakeArmCommand(intakeArmSubsystem, driverController)
         );
     }
 
@@ -131,7 +145,7 @@ public class RobotContainer extends CommandOpMode {
         telemetry.addData("Heading", configureIMU.getHeading(AngleUnit.DEGREES));
         telemetry.addData("RX", chasisSusbystem.getOutPID());
         telemetry.addData("Shooter RPM", shooterSubsystem.getVelocity());
-//        telemetry.addData("Posición del servo Izquierdo", intakeServoSubsystem.getPositionLeft());
+        telemetry.addData("Arm", intakeArmSubsystem.getVelocity());
 
         follower.update();
         Drawing.drawRobot(follower.pose());

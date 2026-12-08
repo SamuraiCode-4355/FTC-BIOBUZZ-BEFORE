@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode.Intake.servo;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.servos.ServoEx;
 import com.seattlesolvers.solverslib.hardware.servos.ServoExGroup;
 
+@Disabled
 public class IntakeServoSubsystem extends SubsystemBase {
     private ServoEx servoLeft;
     private ServoEx servoRight;

@@ -1,11 +1,13 @@
 package org.firstinspires.ftc.teamcode.Intake.servo;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.seattlesolvers.solverslib.command.CommandBase;
 import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.teamcode.Intake.IntakeSubsystem;
 
+@Disabled
 public class IntakeServoCommand extends CommandBase {
     private IntakeServoSubsystem servoSubsystem;
     private IntakeSubsystem intakeSubsystem;
