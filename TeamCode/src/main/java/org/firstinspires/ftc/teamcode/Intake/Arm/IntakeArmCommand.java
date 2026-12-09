@@ -10,9 +10,10 @@ public class IntakeArmCommand extends CommandBase {
     private IntakeArmSubsystem armSubsystem;
     GamepadEx gamepadEx;
     boolean wasDown;
-    public IntakeArmCommand(IntakeArmSubsystem armSubsystem, GamepadEx gamepadEx){
+    public IntakeArmCommand(IntakeArmSubsystem armSubsystem, GamepadEx gamepadEx, boolean wasDown){
         this.armSubsystem = armSubsystem;
         this.gamepadEx = gamepadEx;
+        this.wasDown = wasDown;
         addRequirements(armSubsystem);
     }
 
@@ -24,15 +25,11 @@ public class IntakeArmCommand extends CommandBase {
     @Override
     public void execute() {
         if (gamepadEx.getButton(GamepadKeys.Button.DPAD_LEFT))
-        {
-            armSubsystem.start();
-        }
-        else if (gamepadEx.getButton(GamepadKeys.Button.DPAD_RIGHT)){
-            armSubsystem.reverse();
-        }
-        else {
-            armSubsystem.stop();
-        }
+        { armSubsystem.start(); }
+
+        if (gamepadEx.getButton(GamepadKeys.Button.DPAD_RIGHT))
+        { armSubsystem.reverse(); }
+
         super.execute();
     }
 

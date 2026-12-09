@@ -13,16 +13,20 @@ public class IntakeArmSubsystem extends SubsystemBase {
     }
 
     public void start(){
-        ArmMotor.set(0.5);
+        ArmMotor.set(-0.6);
     }
     public void reverse(){
-        ArmMotor.set(0.5);
+        ArmMotor.set(0.6);
     }
     public void stop(){
         ArmMotor.set(0.0);
     }
     public double getVelocity(){
         return ArmMotor.getVelocity();
+    }
+
+    public double getPosition(){
+        return ArmMotor.getCurrentPosition();
     }
 
     @Override

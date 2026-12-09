@@ -125,13 +125,11 @@ public class RobotContainer extends CommandOpMode {
 
         new Trigger(() ->
                 driverController.getButton(GamepadKeys.Button.DPAD_LEFT)
-        ).whileActiveContinuous(new IntakeArmCommand(intakeArmSubsystem, driverController)
-        );
+        ).whileActiveContinuous(new IntakeArmCommand(intakeArmSubsystem, driverController, true));
 
         new Trigger(() ->
                 driverController.getButton(GamepadKeys.Button.DPAD_RIGHT)
-        ).whileActiveContinuous(new IntakeArmCommand(intakeArmSubsystem, driverController)
-        );
+        ).whileActiveContinuous(new IntakeArmCommand(intakeArmSubsystem, driverController, false));
     }
 
 
@@ -145,7 +143,8 @@ public class RobotContainer extends CommandOpMode {
         telemetry.addData("Heading", configureIMU.getHeading(AngleUnit.DEGREES));
         telemetry.addData("RX", chasisSusbystem.getOutPID());
         telemetry.addData("Shooter RPM", shooterSubsystem.getVelocity());
-        telemetry.addData("Arm", intakeArmSubsystem.getVelocity());
+        telemetry.addData("Arm RPM", intakeArmSubsystem.getVelocity());
+        telemetry.addData("Arm Position", intakeArmSubsystem.getPosition());
 
         follower.update();
         Drawing.drawRobot(follower.pose());

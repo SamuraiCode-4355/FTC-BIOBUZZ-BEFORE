@@ -36,19 +36,20 @@ public class ShooterCommand extends CommandBase {
 
     @Override
     public void execute() {
-        if(isClose==false)
-        {
-            ShooterConfig.targetVelocity = 2225;
-            if (shooterSubsystem.getVelocity() >= ShooterConfig.conditional) {
-                intakeSubsystem.start();
-            }
+//        if(isClose==false)
+//        {
+//            ShooterConfig.targetVelocity = 2225;
+//            ShooterConfig.conditional = 2140;
+//        }
+//        if(isClose == true){
+//            ShooterConfig.targetVelocity = 2125;
+//            ShooterConfig.conditional = 2050;
+//        }
+
+        if (shooterSubsystem.getVelocity() >= ShooterConfig.conditional) {
+            intakeSubsystem.start();
         }
-        if(isClose == true){
-            ShooterConfig.targetVelocity = 2125;
-            if (shooterSubsystem.getVelocity() >= 2050) {
-                intakeSubsystem.start();
-            }
-        }
+
         super.execute();
     }
 
