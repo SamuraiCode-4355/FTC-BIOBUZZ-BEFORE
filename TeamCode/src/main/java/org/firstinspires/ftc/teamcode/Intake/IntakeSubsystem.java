@@ -3,12 +3,16 @@ package org.firstinspires.ftc.teamcode.Intake;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
+import com.seattlesolvers.solverslib.hardware.motors.MotorEx;
 
 public class IntakeSubsystem extends SubsystemBase {
-    private final Motor IntakeMotor;
+    private final MotorEx IntakeMotor;
 
     public IntakeSubsystem(HardwareMap hardwareMap){
-        IntakeMotor = new Motor(hardwareMap, "IntakeMotor");
+        IntakeMotor = new MotorEx(hardwareMap, "IntakeMotor");
+    }
+    public double getVelocity(){
+        return IntakeMotor.getVelocity();
     }
 
     public void start() {
@@ -23,3 +27,4 @@ public class IntakeSubsystem extends SubsystemBase {
     }
 
 }
+

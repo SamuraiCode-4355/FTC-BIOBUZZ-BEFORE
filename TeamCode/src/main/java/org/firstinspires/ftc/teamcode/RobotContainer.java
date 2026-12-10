@@ -145,6 +145,7 @@ public class RobotContainer extends CommandOpMode {
         telemetry.addData("Shooter RPM", shooterSubsystem.getVelocity());
         telemetry.addData("Arm RPM", intakeArmSubsystem.getVelocity());
         telemetry.addData("Arm Position", intakeArmSubsystem.getPosition());
+        telemetry.addData("Intake RPM", intakeSubsystem.getVelocity());
 
         follower.update();
         Drawing.drawRobot(follower.pose());
