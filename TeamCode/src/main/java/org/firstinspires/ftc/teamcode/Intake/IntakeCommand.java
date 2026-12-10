@@ -62,7 +62,7 @@ public class IntakeCommand extends CommandBase {
 
     @Override
     public boolean isFinished() {
-        return timer.milliseconds() >= 100 && crono;
+        return timer.milliseconds() >= 60 && crono;
     }
 
 }

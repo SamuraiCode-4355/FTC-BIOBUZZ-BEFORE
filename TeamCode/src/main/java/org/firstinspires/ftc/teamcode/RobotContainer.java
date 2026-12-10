@@ -56,7 +56,7 @@ public class RobotContainer extends CommandOpMode {
 
         configureIMU = new ConfigureIMU(hardwareMap);
         chasisPruebasSubsystem = new ChasisPruebasSubsystem(hardwareMap);
-        chasisSusbystem = new ChasisSusbystem(hardwareMap, configureIMU);
+        chasisSusbystem = new ChasisSusbystem(hardwareMap, configureIMU, driverController);
 
         camaraSubsystem = new CamaraSubsystem(hardwareMap, telemetry);
         intakeSubsystem = new IntakeSubsystem(hardwareMap);

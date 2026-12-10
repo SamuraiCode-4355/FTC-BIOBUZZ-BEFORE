@@ -10,6 +10,7 @@ public class IntakeSubsystem extends SubsystemBase {
 
     public IntakeSubsystem(HardwareMap hardwareMap){
         IntakeMotor = new MotorEx(hardwareMap, "IntakeMotor");
+        IntakeMotor.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
     }
     public double getVelocity(){
         return IntakeMotor.getVelocity();
@@ -19,7 +20,7 @@ public class IntakeSubsystem extends SubsystemBase {
         IntakeMotor.set(1);
     }
     public void reverse() {
-        IntakeMotor.set(-1);
+        IntakeMotor.set(-0.5);
     }
 
     public void stop() {

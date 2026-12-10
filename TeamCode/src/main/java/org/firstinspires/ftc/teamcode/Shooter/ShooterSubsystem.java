@@ -71,6 +71,7 @@ public class ShooterSubsystem extends SubsystemBase {
         } else if (targetVelocity == 0) {
             power = 0;
         } else {
+            pidController.setPIDF(ShooterConfig.kP,ShooterConfig.kI,ShooterConfig.kD,ShooterConfig.kF);
             double out = pidController.calculate(getVelocity());
             power = Math.max(-1, Math.min(1, out));
         }

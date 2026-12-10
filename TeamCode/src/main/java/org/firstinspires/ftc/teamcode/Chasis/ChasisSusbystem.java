@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.Chasis;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDController;
+import com.seattlesolvers.solverslib.gamepad.GamepadEx;
+import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 import com.seattlesolvers.solverslib.hardware.motors.Motor;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -21,11 +23,13 @@ public class ChasisSusbystem extends SubsystemBase {
     private double targetHeading = 0;
     private boolean lockEnabled = false;
     private final double Kp = 0.01; //0.02
+    private GamepadEx gamepadEx;
     // ---------------------------------------
 
 
-    public ChasisSusbystem(HardwareMap hardwareMap, ConfigureIMU heading){
+    public ChasisSusbystem(HardwareMap hardwareMap, ConfigureIMU heading, GamepadEx gamepadEx){
 
+        this.gamepadEx = gamepadEx;
         this.heading = heading;
 
         fl_motor = new Motor(hardwareMap, "FLMotor");
@@ -60,6 +64,12 @@ public class ChasisSusbystem extends SubsystemBase {
 
     public void motorConversions(double x, double y, double rx){
 
+        if (gamepadEx.getButton(GamepadKeys.Button.B)){
+            x = x*0.5;
+            y = y*0.5;
+            rx = rx*0.5;
+
+        }
         double currentHeading = heading.getHeading(AngleUnit.DEGREES);
         double botHeading = Math.toRadians(currentHeading);
 

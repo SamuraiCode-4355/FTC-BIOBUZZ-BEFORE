@@ -28,7 +28,7 @@ public class ShooterCommand extends CommandBase {
     public void initialize() {
         reverseIntake.reset();
         reverseIntake.startTime();
-        shooterSubsystem.start();
+        shooterSubsystem.setTargetVelocity(isClose ? ShooterConfig.targetVelocityMid:ShooterConfig.targetVelocity);
 
 
         super.initialize();
