@@ -28,6 +28,7 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Camera.CamaraSubsystem;
+import org.firstinspires.ftc.teamcode.Intake.Arm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.IntakeAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.servo.IntakeServoSubsystem;
@@ -52,7 +53,7 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
   CamaraSubsystem camaraSubsystem;
   private IntakeSubsystem intakeSubsystem;
   private ShooterSubsystem shooterSubsystem;
-  private IntakeServoSubsystem intakeServoSubsystem;
+  private IntakeArmSubsystem intakeArmSubsystem;
   private ShooterAutonomousCommand shooterAutonomousCommand;
   private IntakeAutonomousCommand intakeAutonomousCommand;
 
@@ -61,7 +62,7 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
     camaraSubsystem = new CamaraSubsystem(hardwareMap, telemetry);
     shooterSubsystem = new ShooterSubsystem(hardwareMap);
     intakeSubsystem = new IntakeSubsystem(hardwareMap);
-    intakeServoSubsystem = new IntakeServoSubsystem(hardwareMap);
+    intakeArmSubsystem = new IntakeArmSubsystem(hardwareMap);
     shooterAutonomousCommand = new ShooterAutonomousCommand(shooterSubsystem, intakeSubsystem);
     intakeAutonomousCommand = new IntakeAutonomousCommand(intakeSubsystem, shooterSubsystem);
     panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -185,13 +186,13 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
         }
         break;
       case 12:
-        intakeServoSubsystem.start();
+        intakeArmSubsystem.start();
         setPathState(13);
         break;
       case 13:
         intakeSubsystem.start();
         if (pathTimer.milliseconds() > 2500) {
-          intakeServoSubsystem.stop();
+          intakeArmSubsystem.stop();
           intakeSubsystem.stop();
           setPathState(14);
         }

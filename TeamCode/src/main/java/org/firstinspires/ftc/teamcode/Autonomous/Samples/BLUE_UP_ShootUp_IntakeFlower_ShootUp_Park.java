@@ -28,6 +28,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.Camera.CamaraSubsystem;
+import org.firstinspires.ftc.teamcode.Intake.Arm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.IntakeAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.servo.IntakeServoSubsystem;
@@ -52,7 +53,7 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
   IntakeSubsystem intakeSubsystem;
   ShooterAutonomousCommand shooterAutonomousCommand;
   IntakeAutonomousCommand intakeAutonomousCommand;
-  IntakeServoSubsystem intakeServoSubsystem;
+  IntakeArmSubsystem intakeArmSubsystem;
   CamaraSubsystem camaraSubsystem;
 
   @Override
@@ -61,7 +62,7 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
     panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
     shooterSubsystem = new ShooterSubsystem(hardwareMap);
     intakeSubsystem = new IntakeSubsystem(hardwareMap);
-    intakeServoSubsystem = new IntakeServoSubsystem(hardwareMap);
+    intakeArmSubsystem = new IntakeArmSubsystem(hardwareMap);
     camaraSubsystem = new CamaraSubsystem(hardwareMap, telemetry);
     shooterAutonomousCommand = new ShooterAutonomousCommand(shooterSubsystem, intakeSubsystem);
     intakeAutonomousCommand = new IntakeAutonomousCommand(intakeSubsystem, shooterSubsystem);
@@ -185,7 +186,7 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
         break;
       case 10:
         intakeAutonomousCommand.schedule();
-        intakeServoSubsystem.start();
+        intakeArmSubsystem.start();
         follower.follow(paths.line2);
         setPathState(11);
         break;
@@ -231,7 +232,7 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
         break;
       case 18:
         shooterAutonomousCommand.schedule();
-        intakeServoSubsystem.stop();
+        intakeArmSubsystem.stop();
         setPathState(19);
         break;
       case 19:

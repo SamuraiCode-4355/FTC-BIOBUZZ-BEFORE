@@ -143,7 +143,6 @@ public class RobotContainer extends CommandOpMode {
         telemetry.addData("Heading", configureIMU.getHeading(AngleUnit.DEGREES));
         telemetry.addData("RX", chasisSusbystem.getOutPID());
         telemetry.addData("Shooter RPM", shooterSubsystem.getVelocity());
-        telemetry.addData("Arm RPM", intakeArmSubsystem.getVelocity());
         telemetry.addData("Arm Position", intakeArmSubsystem.getPosition());
         telemetry.addData("Intake RPM", intakeSubsystem.getVelocity());
 

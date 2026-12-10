@@ -29,6 +29,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.Camera.CamaraSubsystem;
+import org.firstinspires.ftc.teamcode.Intake.Arm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.IntakeAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.servo.IntakeServoSubsystem;
@@ -54,7 +55,7 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
   private Paths paths; // Paths defined in the Paths class
   private IntakeSubsystem intakeSubsystem;
   private ShooterSubsystem shooterSubsystem;
-  private IntakeServoSubsystem intakeServoSubsystem;
+  private IntakeArmSubsystem intakeArmSubsystem;
   private ShooterAutonomousCommand shooterAutonomousCommand;
   private IntakeAutonomousCommand intakeAutonomousCommand;
   CamaraSubsystem camaraSubsystem;
@@ -64,7 +65,7 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
     camaraSubsystem = new CamaraSubsystem(hardwareMap, telemetry);
     shooterSubsystem = new ShooterSubsystem(hardwareMap);
     intakeSubsystem = new IntakeSubsystem(hardwareMap);
-    intakeServoSubsystem = new IntakeServoSubsystem(hardwareMap);
+    intakeArmSubsystem = new IntakeArmSubsystem(hardwareMap);
     shooterAutonomousCommand = new ShooterAutonomousCommand(shooterSubsystem, intakeSubsystem);
     intakeAutonomousCommand = new IntakeAutonomousCommand(intakeSubsystem, shooterSubsystem);
     panelsTelemetry = PanelsTelemetry.INSTANCE.getTelemetry();
@@ -150,7 +151,7 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
         }
         break;
       case 2:
-        intakeServoSubsystem.start();
+        intakeArmSubsystem.start();
         follower.follow(paths.line1);
         setPathState(3);
         break;
@@ -189,7 +190,7 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
       case 9:
         if (pathTimer.milliseconds() > 2500) {
           intakeSubsystem.stop();
-          intakeServoSubsystem.stop();
+          intakeArmSubsystem.stop();
           setPathState(10);
         }
         break;

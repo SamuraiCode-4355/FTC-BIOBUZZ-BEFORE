@@ -28,6 +28,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.Camera.CamaraSubsystem;
+import org.firstinspires.ftc.teamcode.Intake.Arm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.IntakeAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.servo.IntakeServoSubsystem;
@@ -53,14 +54,14 @@ public class BLUE_UP_ShootUpAngular_IntakeFlower_ShootUpAngular_ParkDown
   CamaraSubsystem camaraSubsystem;
   private IntakeSubsystem intakeSubsystem;
   private ShooterSubsystem shooterSubsystem;
-  private IntakeServoSubsystem intakeServoSubsystem;
+  private IntakeArmSubsystem intakeArmSubsystem;
   private ShooterAutonomousCommand shooterAutonomousCommand;
   private IntakeAutonomousCommand intakeAutonomousCommand;
   @Override
   public void init() {
     shooterSubsystem = new ShooterSubsystem(hardwareMap);
     intakeSubsystem = new IntakeSubsystem(hardwareMap);
-    intakeServoSubsystem = new IntakeServoSubsystem(hardwareMap);
+    intakeArmSubsystem = new IntakeArmSubsystem(hardwareMap);
     shooterAutonomousCommand = new ShooterAutonomousCommand(shooterSubsystem, intakeSubsystem);
     intakeAutonomousCommand = new IntakeAutonomousCommand(intakeSubsystem, shooterSubsystem);
     camaraSubsystem = new CamaraSubsystem(hardwareMap, telemetry);
@@ -194,7 +195,7 @@ public class BLUE_UP_ShootUpAngular_IntakeFlower_ShootUpAngular_ParkDown
         }
         break;
       case 10:
-        intakeServoSubsystem.start();
+        intakeArmSubsystem.start();
         follower.follow(paths.line2);
         setPathState(11);
         break;
