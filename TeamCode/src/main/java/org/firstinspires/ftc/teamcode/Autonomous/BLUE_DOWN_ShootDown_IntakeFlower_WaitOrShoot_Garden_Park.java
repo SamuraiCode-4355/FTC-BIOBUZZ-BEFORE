@@ -37,7 +37,6 @@ import org.firstinspires.ftc.teamcode.Shooter.ShooterAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Disabled
 @Autonomous(
   name = "Tip Abajo con Garden",
   group = "Autonomous"
@@ -156,7 +155,7 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
         setPathState(3);
         break;
       case 3:
-        intakeSubsystem.start();
+        intakeAutonomousCommand.schedule();
         if (!follower.isBusy()) {
           setPathState(4);
         }
@@ -189,13 +188,13 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
         break;
       case 9:
         if (pathTimer.milliseconds() > 2500) {
-          intakeSubsystem.stop();
-          intakeArmSubsystem.stop();
+          intakeAutonomousCommand.cancel();
           setPathState(10);
         }
         break;
       case 10:
         follower.follow(paths.line3);
+        intakeArmSubsystem.stop();
         setPathState(11);
         break;
       case 11:
@@ -274,7 +273,7 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_WaitOrShoot_Garden_Park
         setPathState(25);
         break;
       case 25:
-        intakeSubsystem.start();
+        intakeAutonomousCommand.schedule();
         if (pathTimer.milliseconds() > 1500) {
           intakeSubsystem.stop();
           setPathState(26);

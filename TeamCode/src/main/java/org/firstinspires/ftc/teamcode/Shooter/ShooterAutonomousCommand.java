@@ -14,7 +14,7 @@ public class ShooterAutonomousCommand extends CommandBase {
         this.shooterSubsystem = shooterSubsystem;
         this.intakeSubsystem = intakeSubsystem;
         addRequirements(shooterSubsystem, intakeSubsystem);
-        shooterSubsystem.enablePID();
+        //shooterSubsystem.enablePID();
     }
 
     @Override

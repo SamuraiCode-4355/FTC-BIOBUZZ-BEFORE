@@ -37,7 +37,7 @@ import org.firstinspires.ftc.teamcode.Shooter.ShooterAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Disabled
+
 @Autonomous(
         name = "Primer y Segundo Tip",
         group = "Autonomous"
