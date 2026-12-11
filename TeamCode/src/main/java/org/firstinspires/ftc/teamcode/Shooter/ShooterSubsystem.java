@@ -19,6 +19,7 @@ public class ShooterSubsystem extends SubsystemBase {
     private final VoltageSensor battery;
     private final ElapsedTime voltageTimer = new ElapsedTime();
     private double voltage = 12.8;
+    private boolean feeding = false;
     private double targetVelocity = ShooterConfig.targetVelocity;
     private double manualPower = 0;
     private boolean pidEnabled = true;
@@ -40,6 +41,7 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void setTargetVelocity(double tps) {
+        if (tps != targetVelocity) feeding = false;
         targetVelocity = tps;
         pidController.setSetPoint(tps);
     }
@@ -70,7 +72,20 @@ public class ShooterSubsystem extends SubsystemBase {
     public double getTargetVelocity() { return targetVelocity; }
 
     /** true cuando el flywheel ya está a la velocidad del setpoint actual (perímetro o mitad). */
-    public boolean readyToFeed() { return targetVelocity > 0 && getVelocity() >= targetVelocity - ShooterConfig.feedMargin; }
+    public boolean readyToFeed() {
+        // Histéresis: empieza a alimentar en setpoint - feedMargin y pausa si cae más de feedStopDrop (después de cada tiro),
+        // así cada pelota sale con el flywheel recuperado aunque la batería esté llena.
+        double v = getVelocity();
+        if (targetVelocity <= 0) feeding = false;
+        else if (v >= targetVelocity - ShooterConfig.feedMargin) feeding = true;
+        else if (v < targetVelocity - ShooterConfig.feedStopDrop) feeding = false;
+        return feeding;
+    }
+
+    /** Potencia del intake para alimentar el shooter: igual ritmo de pelotas a cualquier voltaje. */
+    public double feedPower() {
+        return Math.min(1.0, ShooterConfig.feedPower * ShooterConfig.feedVoltage / voltage);
+    }
     public boolean atTarget()   { return pidEnabled && pidController.atSetPoint(); }
 
     @Override

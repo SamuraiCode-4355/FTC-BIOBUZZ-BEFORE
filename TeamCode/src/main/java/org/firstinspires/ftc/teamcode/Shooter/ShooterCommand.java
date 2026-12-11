@@ -47,7 +47,9 @@ public class ShooterCommand extends CommandBase {
 //        }
 
         if (shooterSubsystem.readyToFeed()) {
-            intakeSubsystem.start();
+            intakeSubsystem.setPower(shooterSubsystem.feedPower());
+        } else {
+            intakeSubsystem.stop(); // espera a que el flywheel se recupere
         }
 
         super.execute();

@@ -26,7 +26,7 @@ public class ShooterAutonomousCommand extends CommandBase {
     @Override
     public void execute() {
         if (shooterSubsystem.readyToFeed()){
-            intakeSubsystem.start();
+            intakeSubsystem.setPower(shooterSubsystem.feedPower());
         }
         else {
             intakeSubsystem.stop();

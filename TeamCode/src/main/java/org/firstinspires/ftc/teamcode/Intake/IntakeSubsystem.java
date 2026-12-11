@@ -23,6 +23,10 @@ public class IntakeSubsystem extends SubsystemBase {
         IntakeMotor.set(-0.5);
     }
 
+    public void setPower(double power) {
+        IntakeMotor.set(power);
+    }
+
     public void stop() {
         IntakeMotor.set(0);
     }
