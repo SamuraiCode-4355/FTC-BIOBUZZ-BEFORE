@@ -11,7 +11,7 @@ public class ShooterConfig {
     public static double kFVoltage = 12.8; // voltaje de batería con el que se calibró kF (kF se escala con 12.8 / voltaje)
     public static double targetVelocity = 1380;    // ticks/seg pegado al perímetro (RIGHT_TRIGGER): 90% en cancha
     public static double targetVelocityMid = 1320; // ticks/seg mitad (RIGHT_BUMPER): 1200 no llega, 1500 se pasa; calibrar 1280-1360
-    public static double autoVelocity = 1500;      // ticks/seg de los autónomos (shooterSubsystem.start()), igual que antes
+    public static double autoVelocity = 1380;      // ticks/seg de los autónomos (shooterSubsystem.start()), igual que antes
     public static double feedMargin = 25;    // alimenta cuando velocidad >= setpoint - feedMargin (reemplaza a conditional)
     public static double feedStopDrop = 60;  // pausa el intake si la velocidad cae más de esto bajo el setpoint (deja recuperar entre tiros)
     public static double feedPower = 0.8;    // potencia del intake al disparar, a feedVoltage

@@ -110,15 +110,15 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_ShootUp_IntakeFlower_Park
       // If the build fails with "cannot find symbol ... foresightConfig", your Constants class needs a public static ForesightConfig foresightConfig that your Follower is built from.
       line1 = line(p.of(60.250, 9.400, 0.0), p.of(27.771, 48.391, 0.0))
               .linear(Math.toRadians(90), Math.toRadians(180))
-              .with(Constants.foresightConfig.maxVelocityConstraint.at(35.0));
+              .with(Constants.foresightConfig.maxVelocityConstraint.at(50.0));
 
-      line2 = line(p.of(27.771, 48.391, 0.0), p.of(14.986, 48.391, 0.0))
+      line2 = line(p.of(27.771, 48.391, 0.0), p.of(17.0, 48.391, 0.0))
               .linear(Math.toRadians(180), Math.toRadians(180))
               .with(Constants.foresightConfig.maxVelocityConstraint.at(50.0));
 
-      line3 = line(p.of(14.986, 48.391, 0.0), p.of(22.370, 48.391, 0.0))
+      line3 = line(p.of(17.0, 48.391, 0.0), p.of(22.370, 48.391, 0.0))
               .linear(Math.toRadians(180), Math.toRadians(180))
-              .with(Constants.foresightConfig.maxVelocityConstraint.at(35.0));
+              .with(Constants.foresightConfig.maxVelocityConstraint.at(50.0));
 
       line4 = curve(
               p.of(22.370, 48.391, 0.0),
@@ -191,7 +191,9 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_ShootUp_IntakeFlower_Park
         }
         break;
       case 8:
-        setPathState(9);
+        if(pathTimer.milliseconds() < 1500){
+          setPathState(9);
+        }
         break;
       case 9:
         if (pathTimer.milliseconds() > 2500) {
