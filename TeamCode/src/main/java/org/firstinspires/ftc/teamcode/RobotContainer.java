@@ -113,12 +113,12 @@ public class RobotContainer extends CommandOpMode {
 
         new Trigger(() ->
                   driverController.getTrigger(GamepadKeys.Trigger.RIGHT_TRIGGER) > 0.1
-          ).whileActiveContinuous(new ShooterCommand(shooterSubsystem, intakeSubsystem, driverController, true));
+          ).whileActiveContinuous(new ShooterCommand(shooterSubsystem, intakeSubsystem, driverController, false)); // RT = pegado al perímetro
                 new InstantCommand(() -> shooterSubsystem.setTargetVelocity(0), shooterSubsystem);
 
         new Trigger(() ->
                 driverController.getButton(GamepadKeys.Button.RIGHT_BUMPER)
-        ).whileActiveContinuous(new ShooterCommand(shooterSubsystem, intakeSubsystem, driverController, false));
+        ).whileActiveContinuous(new ShooterCommand(shooterSubsystem, intakeSubsystem, driverController, true)); // RB = mitad
                 new InstantCommand(() -> shooterSubsystem.setTargetVelocity(0), shooterSubsystem);
 
         //----------------------------/FLOWER/----------------------

@@ -58,7 +58,7 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public void start(){
-        setTargetVelocity(ShooterConfig.targetVelocity);
+        setTargetVelocity(ShooterConfig.autoVelocity); // solo lo usan los autónomos
 //        manualPower = 0.95;
     }
     public void stop(){
