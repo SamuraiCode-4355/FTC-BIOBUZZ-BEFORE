@@ -46,7 +46,7 @@ public class ShooterCommand extends CommandBase {
 //            ShooterConfig.conditional = 2050;
 //        }
 
-        if (shooterSubsystem.getVelocity() >= ShooterConfig.conditional) {
+        if (shooterSubsystem.readyToFeed()) {
             intakeSubsystem.start();
         }
 

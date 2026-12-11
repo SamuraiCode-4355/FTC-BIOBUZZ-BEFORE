@@ -33,6 +33,7 @@ public class IntakeAutonomousCommand extends CommandBase {
     public void execute(){
         if (timer.milliseconds() < 3000) {
             intakeSubsystem.start();
+            reversetimer.reset(); // la reversa cuenta desde que termina de recoger (antes nunca se cumplía)
 //            shooterSubsystem.setManualPower(-0.3);
         }
         else {
@@ -49,6 +50,7 @@ public class IntakeAutonomousCommand extends CommandBase {
     }
     @Override
     public void end(boolean interrupted) {
+        intakeSubsystem.stop(); // antes el intake seguía prendido al cancelar el comando
     }
 
     @Override

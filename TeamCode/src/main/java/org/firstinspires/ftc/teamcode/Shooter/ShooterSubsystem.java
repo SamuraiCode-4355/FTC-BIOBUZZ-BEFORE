@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.Shooter;
 
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.SubsystemBase;
 import com.seattlesolvers.solverslib.controller.PIDController;
 import com.seattlesolvers.solverslib.controller.PIDFController;
@@ -14,6 +16,9 @@ public class ShooterSubsystem extends SubsystemBase {
     private final MotorEx shooterMotor1; //DOWN
     private final MotorEx shooterMotor2; //UP
     private final PIDFController pidController;
+    private final VoltageSensor battery;
+    private final ElapsedTime voltageTimer = new ElapsedTime();
+    private double voltage = 12.8;
     private double targetVelocity = ShooterConfig.targetVelocity;
     private double manualPower = 0;
     private boolean pidEnabled = true;
@@ -28,6 +33,8 @@ public class ShooterSubsystem extends SubsystemBase {
         shooterMotor2.setInverted(true);
         shooterMotor2.setZeroPowerBehavior(Motor.ZeroPowerBehavior.BRAKE);
         shooterMotor2.setRunMode(Motor.RunMode.RawPower);
+
+        battery = hwMap.voltageSensor.iterator().next();
 
         pidController = new PIDFController(ShooterConfig.kP, ShooterConfig.kI, ShooterConfig.kD, ShooterConfig.kF);
     }
@@ -60,6 +67,10 @@ public class ShooterSubsystem extends SubsystemBase {
     }
 
     public double getVelocity() { return shooterMotor1.getVelocity(); }
+    public double getTargetVelocity() { return targetVelocity; }
+
+    /** true cuando el flywheel ya está a la velocidad del setpoint actual (perímetro o mitad). */
+    public boolean readyToFeed() { return targetVelocity > 0 && getVelocity() >= targetVelocity - ShooterConfig.feedMargin; }
     public boolean atTarget()   { return pidEnabled && pidController.atSetPoint(); }
 
     @Override
@@ -71,7 +82,10 @@ public class ShooterSubsystem extends SubsystemBase {
         } else if (targetVelocity == 0) {
             power = 0;
         } else {
-            pidController.setPIDF(ShooterConfig.kP,ShooterConfig.kI,ShooterConfig.kD,ShooterConfig.kF);
+            // kF compensado por batería: la misma velocidad con batería llena o baja (se lee cada 250 ms)
+            if (voltageTimer.milliseconds() > 250) { voltage = battery.getVoltage(); voltageTimer.reset(); }
+            pidController.setPIDF(ShooterConfig.kP, ShooterConfig.kI, ShooterConfig.kD,
+                    ShooterConfig.kF * ShooterConfig.kFVoltage / voltage);
             double out = pidController.calculate(getVelocity());
             power = Math.max(-1, Math.min(1, out));
         }

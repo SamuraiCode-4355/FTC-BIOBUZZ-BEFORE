@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode;
 
 import com.pedropathing.follower.Follower;
 import com.pedropathing.math.Pose;
+import com.qualcomm.hardware.lynx.LynxModule;
+import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.seattlesolvers.solverslib.command.CommandOpMode;
 import com.seattlesolvers.solverslib.command.InstantCommand;
@@ -10,6 +12,7 @@ import com.seattlesolvers.solverslib.gamepad.GamepadEx;
 import com.seattlesolvers.solverslib.gamepad.GamepadKeys;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import java.util.List;
 import org.firstinspires.ftc.teamcode.Camera.CamaraSubsystem;
 import org.firstinspires.ftc.teamcode.Chasis.ChasisCommand;
 import org.firstinspires.ftc.teamcode.Chasis.ChasisSusbystem;
@@ -43,11 +46,17 @@ public class RobotContainer extends CommandOpMode {
     CamaraSubsystem camaraSubsystem;
     IntakeArmSubsystem intakeArmSubsystem;
     Follower follower;
+    List<LynxModule> hubs;
+    ElapsedTime loopTimer = new ElapsedTime();
 
     @Override
     public void initialize() {
 
         //----------------------------/Controllers/----------------------
+
+        // Bulk caching: una lectura por hub en cada loop (loop más rápido = PID del shooter más estable)
+        hubs = hardwareMap.getAll(LynxModule.class);
+        for (LynxModule hub : hubs) hub.setBulkCachingMode(LynxModule.BulkCachingMode.MANUAL);
 
         driverController = new GamepadEx(gamepad1);
         mechanismController = new GamepadEx(gamepad2);
@@ -136,6 +145,9 @@ public class RobotContainer extends CommandOpMode {
     //----------------------------/Telemetry/----------------------
 
     public void run() {
+        for (LynxModule hub : hubs) hub.clearBulkCache();
+        telemetry.addData("Loop ms", loopTimer.milliseconds());
+        loopTimer.reset();
         driverController.readButtons();
         mechanismController.readButtons();
 
@@ -143,6 +155,7 @@ public class RobotContainer extends CommandOpMode {
         telemetry.addData("Heading", configureIMU.getHeading(AngleUnit.DEGREES));
         telemetry.addData("RX", chasisSusbystem.getOutPID());
         telemetry.addData("Shooter RPM", shooterSubsystem.getVelocity());
+        telemetry.addData("Shooter objetivo", shooterSubsystem.getTargetVelocity());
         telemetry.addData("Arm Position", intakeArmSubsystem.getPosition());
         telemetry.addData("Intake RPM", intakeSubsystem.getVelocity());
 

@@ -25,7 +25,7 @@ public class ShooterAutonomousCommand extends CommandBase {
 
     @Override
     public void execute() {
-        if (shooterSubsystem.getVelocity() >= ShooterConfig.conditional){ //2100 - 2150
+        if (shooterSubsystem.readyToFeed()){
             intakeSubsystem.start();
         }
         else {
