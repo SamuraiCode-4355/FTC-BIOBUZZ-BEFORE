@@ -19,30 +19,28 @@ import com.bylazar.telemetry.PanelsTelemetry;
 import com.bylazar.telemetry.TelemetryManager;
 import com.pedropathing.api.PoseFactory;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
-import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import com.seattlesolvers.solverslib.command.CommandScheduler;
 
 import org.firstinspires.ftc.teamcode.Camera.CamaraSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.Arm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.IntakeAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Intake.IntakeSubsystem;
-import org.firstinspires.ftc.teamcode.Intake.servo.IntakeServoSubsystem;
 import org.firstinspires.ftc.teamcode.Shooter.ShooterAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Disabled
 @Autonomous(
-        name = "Tip Arriba",
+        name = "ROJO Tip Arriba",
         group = "Autonomous"
 )
 @Configurable // Panels
-public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
+public class RED_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
 
   private TelemetryManager panelsTelemetry; // Panels Telemetry instance
   public Follower follower; // Pathing follower instance
@@ -59,7 +57,8 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
 
   @Override
   public void init() {
-    camaraSubsystem = new CamaraSubsystem(hardwareMap, telemetry);
+    CommandScheduler.getInstance().reset();
+    camaraSubsystem = new CamaraSubsystem(hardwareMap);
     shooterSubsystem = new ShooterSubsystem(hardwareMap);
     intakeSubsystem = new IntakeSubsystem(hardwareMap);
     intakeArmSubsystem = new IntakeArmSubsystem(hardwareMap);
@@ -79,6 +78,7 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
 
   @Override
   public void loop() {
+    CommandScheduler.getInstance().run();
     follower.update(); // Update follower
     pathState = autonomousPathUpdate(); // Update autonomous state machine
 
@@ -150,6 +150,7 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
       case 5:
         shooterSubsystem.start();
         if (pathTimer.milliseconds() > 4000) {
+          shooterSubsystem.stop();
           setPathState(6);
         }
         break;
@@ -159,7 +160,6 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
       case 7:
         if (pathTimer.milliseconds() > 500) {
           setPathState(8);
-          shooterSubsystem.stop();
         }
         break;
       case 8:
@@ -192,7 +192,6 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
       case 13:
         intakeSubsystem.start();
         if (pathTimer.milliseconds() > 2500) {
-          intakeArmSubsystem.stop();
           intakeSubsystem.stop();
           setPathState(14);
         }
@@ -203,6 +202,7 @@ public class BLUE_UP_ShootUp_IntakeFlower_ShootUp_Park extends OpMode {
         break;
       case 15:
         if (!follower.isBusy()) {
+          intakeArmSubsystem.stop();
           setPathState(16);
         }
         break;

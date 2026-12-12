@@ -23,28 +23,32 @@ import com.pedropathing.math.Pose;
 import com.pedropathing.paths.Path;
 import com.pedropathing.paths.interpolator.Interpolator;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.seattlesolvers.solverslib.command.CommandScheduler;
+import com.turtletracerlib.auto.Alliance;
+import com.turtletracerlib.auto.AutoConfig;
+import com.turtletracerlib.auto.AutoContext;
+import com.turtletracerlib.auto.AutoRegistry;
+import com.turtletracerlib.auto.AutoSelector;
+import com.turtletracerlib.auto.MirrorAxes;
+import com.turtletracerlib.auto.MirrorPolicy;
 
 import org.firstinspires.ftc.teamcode.Camera.CamaraSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.Arm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.Intake.IntakeAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Intake.IntakeSubsystem;
-import org.firstinspires.ftc.teamcode.Intake.servo.IntakeServoSubsystem;
 import org.firstinspires.ftc.teamcode.Shooter.ShooterAutonomousCommand;
 import org.firstinspires.ftc.teamcode.Shooter.ShooterSubsystem;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-
 @Autonomous(
-        name = "Primer y Segundo Tip",
-        group = "Autonomous"
+  name = "NO USAR",
+  group = "Autonomous"
 )
 @Configurable // Panels
 public class BLUE_DOWN_ShootDown_IntakeFlower_ShootUp_IntakeFlower_Park
-        extends OpMode
+  extends OpMode
 {
 
   private TelemetryManager panelsTelemetry; // Panels Telemetry instance
@@ -53,12 +57,15 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_ShootUp_IntakeFlower_Park
   private int pathState; // Current autonomous path state (state machine)
   private ElapsedTime pathTimer; // Timer for path state machine
   private Paths paths; // Paths defined in the Paths class
+  private AutoSelector<AutoContext> selector; // Alliance menu shown during init
+  private AutoContext ctx; // The alliance picked, to mirror the paths for
   private IntakeSubsystem intakeSubsystem;
   private ShooterSubsystem shooterSubsystem;
   private IntakeArmSubsystem intakeArmSubsystem;
   private ShooterAutonomousCommand shooterAutonomousCommand;
   private IntakeAutonomousCommand intakeAutonomousCommand;
-  CamaraSubsystem camaraSubsystem;
+  private CamaraSubsystem camaraSubsystem;
+
   @Override
   public void init() {
     CommandScheduler.getInstance().reset();
@@ -74,15 +81,36 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_ShootUp_IntakeFlower_Park
     panelsTelemetry.update(telemetry);
 
     follower = Constants.create(hardwareMap);
-    follower.setPose(p.of(60.250, 9.400, 90.000));
 
     pathTimer = new ElapsedTime();
-    paths = new Paths(follower); // Build paths
+    // Alliance menu: D-pad left/right picks the alliance before Start.
+    selector = new AutoSelector<>(
+      new AutoRegistry<AutoContext>().add(
+        "BLUE_DOWN_ShootDown_IntakeFlower_ShootUp_IntakeFlower_Park",
+        c -> c
+      ),
+      AutoConfig.builder()
+        .baseAlliance(Alliance.RED) // The side these paths are drawn for
+        .mirrorPolicy(MirrorPolicy.FOLLOW_ALLIANCE) // Mirrored when the driver picks the other one
+        .mirrorAxes(MirrorAxes.BOTH)
+        .build()
+    );
+  }
+
+  @Override
+  public void init_loop() {
+    selector.update(gamepad1, telemetry); // Draw the alliance menu
+  }
+
+  @Override
+  public void start() {
+    ctx = selector.buildSelected(); // The alliance picked, and whether to mirror
+    follower.setPose(ctx.pose(p.of(60.250, 9.400, 90.000)));
+    paths = new Paths(follower, ctx); // Build paths for that alliance
   }
 
   @Override
   public void loop() {
-    CommandScheduler.getInstance().run();
     follower.update(); // Update follower
     pathState = autonomousPathUpdate(); // Update autonomous state machine
 
@@ -105,59 +133,80 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_ShootUp_IntakeFlower_Park
     public Path line6;
     public Path line7;
 
-    public Paths(Follower follower) {
+    public Paths(Follower follower, AutoContext ctx) {
       // Max speeds are set through Constants.foresightConfig (Pedro's "Modifying Constants").
       // If the build fails with "cannot find symbol ... foresightConfig", your Constants class needs a public static ForesightConfig foresightConfig that your Follower is built from.
-      line1 = line(p.of(60.250, 9.400, 0.0), p.of(27.771, 48.391, 0.0))
-              .linear(Math.toRadians(90), Math.toRadians(180))
-              .with(Constants.foresightConfig.maxVelocityConstraint.at(50.0));
+      line1 = curve(
+        ctx.pose(p.of(60.250, 9.400, 0.0)),
+        ctx.pose(p.of(25.362, 25.665, 0.0)),
+        ctx.pose(p.of(13.643, 48.391, 0.0))
+      )
+        .linear(
+          ctx.heading(Math.toRadians(90)),
+          ctx.heading(Math.toRadians(180))
+        )
+        .with(Constants.foresightConfig.maxVelocityConstraint.at(35.0));
 
-      line2 = line(p.of(27.771, 48.391, 0.0), p.of(17.0, 48.391, 0.0))
-              .linear(Math.toRadians(180), Math.toRadians(180))
-              .with(Constants.foresightConfig.maxVelocityConstraint.at(50.0));
+      line2 = curve(
+        ctx.pose(p.of(13.643, 48.391, 0.0)),
+        ctx.pose(p.of(8.231, 102.973, 0.0)),
+        ctx.pose(p.of(39.023, 120.659, 0.0)),
+        ctx.pose(p.of(60.250, 124.846, 0.0))
+      )
+        .constant(ctx.heading(Math.toRadians(180)))
+        .with(Constants.foresightConfig.maxVelocityConstraint.at(35.0));
 
-      line3 = line(p.of(17.0, 48.391, 0.0), p.of(22.370, 48.391, 0.0))
-              .linear(Math.toRadians(180), Math.toRadians(180))
-              .with(Constants.foresightConfig.maxVelocityConstraint.at(50.0));
+      line3 = line(
+        ctx.pose(p.of(60.250, 124.846, 0.0)),
+        ctx.pose(p.of(60.250, 134.700, 0.0))
+      )
+        .constant(ctx.heading(Math.toRadians(-90)))
+        .with(Constants.foresightConfig.maxVelocityConstraint.at(25.0));
 
-      line4 = curve(
-              p.of(22.370, 48.391, 0.0),
-              p.of(22.370, 117.685, 0.0),
-              p.of(48.000, 121.321, 0.0)
-      ).linear(Math.toRadians(180), Math.toRadians(-60));
+      line4 = line(
+        ctx.pose(p.of(60.250, 134.700, 0.0)),
+        ctx.pose(p.of(60.250, 119.044, 0.0))
+      )
+        .constant(ctx.heading(Math.toRadians(-90)))
+        .with(Constants.foresightConfig.maxVelocityConstraint.at(35.0));
 
-      line5 = line(p.of(48.000, 121.321, 0.0), p.of(48.000, 127.697, 0.0))
-              .constant(Math.toRadians(90))
-              .with(Constants.foresightConfig.maxVelocityConstraint.at(50.0));
+      line5 = curve(
+        ctx.pose(p.of(60.250, 119.044, 0.0)),
+        ctx.pose(p.of(49.000, 117.627, 0.0)),
+        ctx.pose(p.of(49.000, 131.071, 0.0))
+      )
+        .constant(ctx.heading(Math.toRadians(90)))
+        .with(Constants.foresightConfig.maxVelocityConstraint.at(35.0));
 
-      line6 = line(p.of(48.000, 127.697, 0.0), p.of(33.314, 121.321, 0.0))
-              .linear(Math.toRadians(90), Math.toRadians(-50))
-              .with(Constants.foresightConfig.maxVelocityConstraint.at(15.0));
+      line6 = curve(
+        ctx.pose(p.of(49.000, 131.071, 0.0)),
+        ctx.pose(p.of(40.905, 127.329, 0.0)),
+        ctx.pose(p.of(34.072, 124.751, 0.0))
+      )
+        .constant(ctx.heading(Math.toRadians(90)))
+        .with(Constants.foresightConfig.maxVelocityConstraint.at(25.0));
 
       line7 = curve(
-              p.of(33.314, 121.321, 0.0),
-              p.of(18.539, 119.044, 0.0),
-              p.of(12.174, 119.859, 0.0)
+        ctx.pose(p.of(34.072, 124.751, 0.0)),
+        ctx.pose(p.of(18.944, 119.044, 0.0)),
+        ctx.pose(p.of(10.000, 119.044, 0.0))
       )
-              .constant(Math.toRadians(-50))
-              .with(Constants.foresightConfig.maxVelocityConstraint.at(30.0));
+        .constant(ctx.heading(Math.toRadians(90)))
+        .with(Constants.foresightConfig.maxVelocityConstraint.at(25.0));
     }
   }
 
   public int autonomousPathUpdate() {
     switch (pathState) {
       case 0:
-        shooterAutonomousCommand.schedule();
         setPathState(1);
         break;
       case 1:
         if (pathTimer.milliseconds() > 4000) {
-          shooterAutonomousCommand.cancel();
           setPathState(2);
         }
         break;
       case 2:
-        intakeArmSubsystem.start();
         follower.follow(paths.line1);
         setPathState(3);
         break;
@@ -167,130 +216,130 @@ public class BLUE_DOWN_ShootDown_IntakeFlower_ShootUp_IntakeFlower_Park
         }
         break;
       case 4:
-        intakeAutonomousCommand.schedule();
-        follower.follow(paths.line2);
+        follower.hold(follower.pose().withHeading(ctx.heading(3.142)));
+        follower.algorithm().reset();
         setPathState(5);
         break;
       case 5:
-        if (!follower.isBusy()) {
+        if (
+          Math.abs(
+            com.pedropathing.utils.Angle.error(
+              follower.pose().heading(),
+              ctx.heading(3.142)
+            )
+          ) < 0.01
+        ) {
           setPathState(6);
         }
         break;
       case 6:
-        follower.hold(follower.pose().withHeading(3.142));
-        follower.algorithm().reset();
         setPathState(7);
         break;
       case 7:
-        if (
-                Math.abs(
-                        com.pedropathing.utils.Angle.error(follower.pose().heading(), 3.142)
-                ) < 0.01
-        ) {
+        if (pathTimer.milliseconds() > 2500) {
           setPathState(8);
         }
         break;
       case 8:
-        if(pathTimer.milliseconds() < 1500){
-          setPathState(9);
-        }
+        follower.follow(paths.line2);
+        setPathState(9);
         break;
       case 9:
-        if (pathTimer.milliseconds() > 2500) {
-          intakeAutonomousCommand.cancel();
+        if (!follower.isBusy()) {
           setPathState(10);
         }
         break;
       case 10:
-        follower.follow(paths.line3);
         setPathState(11);
         break;
       case 11:
-        if (!follower.isBusy()) {
+        if (pathTimer.milliseconds() > 500) {
           setPathState(12);
         }
         break;
       case 12:
-        intakeArmSubsystem.stop();
-        intakeAutonomousCommand.cancel();
-        intakeSubsystem.stop();
-        follower.follow(paths.line4);
+        follower.hold(follower.pose().withHeading(ctx.heading(-1.571)));
+        follower.algorithm().reset();
         setPathState(13);
         break;
       case 13:
-        if (!follower.isBusy()) {
+        if (
+          Math.abs(
+            com.pedropathing.utils.Angle.error(
+              follower.pose().heading(),
+              ctx.heading(-1.571)
+            )
+          ) < 0.01
+        ) {
           setPathState(14);
         }
         break;
       case 14:
+        follower.follow(paths.line3);
         setPathState(15);
         break;
       case 15:
-        if (pathTimer.milliseconds() > 500) {
+        if (!follower.isBusy()) {
           setPathState(16);
         }
         break;
       case 16:
-        shooterAutonomousCommand.schedule();
         setPathState(17);
         break;
       case 17:
         if (pathTimer.milliseconds() > 4000) {
-          shooterAutonomousCommand.cancel();
           setPathState(18);
         }
         break;
       case 18:
-        intakeArmSubsystem.start();
-        follower.hold(follower.pose().withHeading(1.571));
-        follower.algorithm().reset();
+        follower.follow(paths.line4);
         setPathState(19);
         break;
       case 19:
-        if (
-                Math.abs(
-                        com.pedropathing.utils.Angle.error(follower.pose().heading(), 1.571)
-                ) < 0.01
-        ) {
+        if (!follower.isBusy()) {
           setPathState(20);
         }
         break;
       case 20:
-        intakeAutonomousCommand.schedule();
-        follower.follow(paths.line5);
+        follower.hold(follower.pose().withHeading(ctx.heading(1.571)));
+        follower.algorithm().reset();
         setPathState(21);
         break;
       case 21:
-        if (!follower.isBusy()) {
+        if (
+          Math.abs(
+            com.pedropathing.utils.Angle.error(
+              follower.pose().heading(),
+              ctx.heading(1.571)
+            )
+          ) < 0.01
+        ) {
           setPathState(22);
         }
         break;
       case 22:
+        follower.follow(paths.line5);
         setPathState(23);
         break;
       case 23:
-        if (pathTimer.milliseconds() > 2500) {
-          intakeAutonomousCommand.cancel();
+        if (!follower.isBusy()) {
           setPathState(24);
         }
         break;
       case 24:
-        follower.follow(paths.line6);
         setPathState(25);
         break;
       case 25:
-        if (!follower.isBusy()) {
+        if (pathTimer.milliseconds() > 2500) {
           setPathState(26);
         }
         break;
       case 26:
-        intakeArmSubsystem.stop();
-        shooterAutonomousCommand.schedule();
+        follower.follow(paths.line6);
         setPathState(27);
         break;
       case 27:
-        if (pathTimer.milliseconds() > 4000) {
-          shooterAutonomousCommand.cancel();
+        if (!follower.isBusy()) {
           setPathState(28);
         }
         break;
